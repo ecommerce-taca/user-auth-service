@@ -48,7 +48,8 @@ public class SecurityConfig {
                                 // the controller checks X-Internal-Service-Token instead of a JWT.
                                 .requestMatchers(
                                         HttpMethod.GET,
-                                        "/api/v1/internal/shops/*/pickup-address"
+                                        "/api/v1/internal/shops/*/pickup-address",
+                                        "/api/v1/internal/shops/*/snapshot"
                                 )
                                 .permitAll()
 
