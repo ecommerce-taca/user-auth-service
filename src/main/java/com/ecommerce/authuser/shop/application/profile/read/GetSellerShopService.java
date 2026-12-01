@@ -5,6 +5,10 @@ import com.ecommerce.authuser.rbac.domain.UserRole;
 import com.ecommerce.authuser.rbac.repository.UserRoleRepository;
 
 import com.ecommerce.authuser.shop.domain.Shop;
+import com.ecommerce.authuser.shop.domain.ShopStatus;
+import com.ecommerce.authuser.shop.domain.ShopStaff;
+import com.ecommerce.authuser.shop.domain.ShopStaffStatus;
+import com.ecommerce.authuser.shop.repository.ShopStaffRepository;
 
 import com.ecommerce.authuser.shop.exception.SellerPermissionDeniedException;
 import com.ecommerce.authuser.shop.exception.ShopNotFoundException;
@@ -23,6 +27,7 @@ import java.util.UUID;
 public class GetSellerShopService {
 
     private final UserRoleRepository userRoleRepository;
+    private final ShopStaffRepository shopStaffRepository;
 
     @Transactional(readOnly = true)
     public GetSellerShopResult get(UUID userId) {
@@ -78,6 +83,9 @@ public class GetSellerShopService {
                         .map(UserRole::getShop)
                         .filter(java.util.Objects::nonNull)
                         .filter(shop -> isOwnedBy(shop, userId))
+                        .filter(shop -> shop.getDeletedAt() == null)
+                        .filter(shop -> shop.getStatus() != ShopStatus.SUSPENDED)
+                        .filter(shop -> shop.getStatus() != ShopStatus.DELETED)
                         .distinct()
                         .toList();
 
@@ -87,21 +95,25 @@ public class GetSellerShopService {
             return ownedShop;
         }
 
-        List<Shop> staffShops =
-                assignments
-                        .stream()
-                        .filter(
-                                assignment ->
-                                        RbacKeys.Roles.SELLER_STAFF.equals(
-                                                assignment
-                                                        .getRole()
-                                                        .getRoleKey()
+        List<Shop> staffShops = shopStaffRepository
+                .findAllByUser_IdAndStatus(userId, ShopStaffStatus.ACTIVE)
+                .stream()
+                .filter(membership -> membership.getRevokedAt() == null)
+                .map(ShopStaff::getShop)
+                .filter(java.util.Objects::nonNull)
+                .filter(shop -> shop.getDeletedAt() == null)
+                .filter(shop -> shop.getStatus() != ShopStatus.SUSPENDED)
+                .filter(shop -> shop.getStatus() != ShopStatus.DELETED)
+                .filter(shop -> assignments.stream().anyMatch(
+                        assignment ->
+                                assignment.getShop() != null
+                                        && assignment.getShop().getId().equals(shop.getId())
+                                        && RbacKeys.Roles.SELLER_STAFF.equals(
+                                                assignment.getRole().getRoleKey()
                                         )
-                        )
-                        .map(UserRole::getShop)
-                        .filter(java.util.Objects::nonNull)
-                        .distinct()
-                        .toList();
+                ))
+                .distinct()
+                .toList();
 
         Shop staffShop = resolveSingleCandidate(staffShops);
 

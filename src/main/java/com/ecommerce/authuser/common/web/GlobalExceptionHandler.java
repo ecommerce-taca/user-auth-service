@@ -24,6 +24,10 @@ import com.ecommerce.authuser.auth.exception.verification.phone.InvalidOtpExcept
 import com.ecommerce.authuser.auth.exception.verification.phone.InvalidPhoneFormatException;
 import com.ecommerce.authuser.auth.exception.verification.phone.OtpAttemptsExceededException;
 import com.ecommerce.authuser.auth.exception.verification.phone.OtpRateLimitedException;
+import com.ecommerce.authuser.auth.application.google.GoogleAccountLinkRequiredException;
+import com.ecommerce.authuser.auth.application.google.GoogleIdentityAlreadyLinkedException;
+import com.ecommerce.authuser.auth.google.GoogleSigninUnavailableException;
+import com.ecommerce.authuser.auth.google.InvalidGoogleIdTokenException;
 import com.ecommerce.authuser.common.id.UuidV7Generator;
 
 import com.ecommerce.authuser.favorite.exception.FavoriteLimitReachedException;
@@ -37,6 +41,7 @@ import com.ecommerce.authuser.rbac.exception.InvalidRoleAssignmentException;
 import com.ecommerce.authuser.rbac.exception.RoleAssignmentExistsException;
 import com.ecommerce.authuser.rbac.exception.RoleAssignmentNotFoundException;
 import com.ecommerce.authuser.shop.exception.*;
+import com.ecommerce.authuser.internal.security.InternalServiceTokenInvalidException;
 import com.ecommerce.authuser.shopfollow.exception.InvalidShopFollowInputException;
 import com.ecommerce.authuser.shopfollow.exception.InvalidShopFollowQueryException;
 import com.ecommerce.authuser.shopfollow.exception.ShopFollowLimitReachedException;
@@ -94,6 +99,30 @@ public class GlobalExceptionHandler {
                 "AUTH_INVALID_CREDENTIALS",
                 "Email/số điện thoại hoặc mật khẩu không đúng."
         );
+    }
+
+    @ExceptionHandler(InvalidGoogleIdTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidGoogleIdToken(InvalidGoogleIdTokenException ex) {
+        return buildError(HttpStatus.UNAUTHORIZED, "AUTH_GOOGLE_TOKEN_INVALID",
+                "Google ID token khÃ´ng hợp lệ.");
+    }
+
+    @ExceptionHandler(GoogleSigninUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleGoogleSigninUnavailable(GoogleSigninUnavailableException ex) {
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, "AUTH_GOOGLE_UNAVAILABLE",
+                "ÄÄƒng nhập Google chưa Ä‘Æ°á»£c cấu hÃ¬nh.");
+    }
+
+    @ExceptionHandler(GoogleAccountLinkRequiredException.class)
+    public ResponseEntity<ApiErrorResponse> handleGoogleAccountLinkRequired(GoogleAccountLinkRequiredException ex) {
+        return buildError(HttpStatus.CONFLICT, "AUTH_GOOGLE_LINK_REQUIRED",
+                "TÃ i khoản cÃ³ email nÃ y cần Ä‘Æ°á»£c liÃªn kết Google sau khi Ä‘Äƒng nhập.");
+    }
+
+    @ExceptionHandler(GoogleIdentityAlreadyLinkedException.class)
+    public ResponseEntity<ApiErrorResponse> handleGoogleIdentityAlreadyLinked(GoogleIdentityAlreadyLinkedException ex) {
+        return buildError(HttpStatus.CONFLICT, "AUTH_GOOGLE_IDENTITY_LINKED",
+                "TÃ i khoản Google Ä‘Ã£ Ä‘Æ°á»£c liÃªn kết vá»›i ngÆ°á»i dÃ¹ng khÃ¡c.");
     }
 
     @ExceptionHandler(AccountSuspendedException.class)
@@ -437,6 +466,24 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ShopWarehouseMissingException.class)
+    public ResponseEntity<ApiErrorResponse> handleShopWarehouseMissing(ShopWarehouseMissingException ex) {
+        return buildError(
+                HttpStatus.CONFLICT,
+                "SHOP_WAREHOUSE_MISSING",
+                "Gian hàng chưa có địa chỉ lấy hàng."
+        );
+    }
+
+    @ExceptionHandler(InternalServiceTokenInvalidException.class)
+    public ResponseEntity<ApiErrorResponse> handleInternalServiceTokenInvalid(InternalServiceTokenInvalidException ex) {
+        return buildError(
+                HttpStatus.UNAUTHORIZED,
+                "AUTH_TOKEN_INVALID",
+                "Token nội bộ không hợp lệ."
+        );
+    }
+
     @ExceptionHandler(ShopInvalidStateException.class)
     public ResponseEntity<ApiErrorResponse> handleShopInvalidState(ShopInvalidStateException ex) {
         return buildError(
@@ -448,11 +495,68 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidKycDocumentException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidKycDocument(InvalidKycDocumentException ex) {
-        return buildError(
-                HttpStatus.BAD_REQUEST,
-                "KYC_DOCUMENT_INVALID",
-                "Tài liệu không hợp lệ."
-        );
+        return switch (ex.reason()) {
+            case REQUEST_INVALID -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_REQUEST_INVALID",
+                    "Yêu cầu tài liệu KYC không hợp lệ."
+            );
+            case DOCUMENT_TYPE_UNSUPPORTED -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_TYPE_UNSUPPORTED",
+                    "Loại tài liệu KYC không được hỗ trợ."
+            );
+            case FILE_NAME_INVALID -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_FILENAME_INVALID",
+                    "Tên tệp tài liệu không hợp lệ."
+            );
+            case CONTENT_TYPE_UNSUPPORTED -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_CONTENT_TYPE_UNSUPPORTED",
+                    "Định dạng tệp tài liệu không được hỗ trợ."
+            );
+            case SIZE_INVALID -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_SIZE_INVALID",
+                    "Kích thước tài liệu không hợp lệ."
+            );
+            case CHECKSUM_INVALID -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_CHECKSUM_INVALID",
+                    "Mã kiểm tra SHA-256 không hợp lệ."
+            );
+            case DUPLICATE -> buildError(
+                    HttpStatus.CONFLICT,
+                    "KYC_DOCUMENT_DUPLICATE",
+                    "Tài liệu đã tồn tại."
+            );
+            case STATE_INVALID -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_STATE_INVALID",
+                    "Trạng thái tài liệu không hợp lệ."
+            );
+            case VERIFICATION_FAILED -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_VERIFICATION_FAILED",
+                    "Không thể xác minh tính toàn vẹn của tài liệu."
+            );
+            case UPLOAD_INCOMPLETE -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_UPLOAD_INCOMPLETE",
+                    "Vẫn còn tài liệu chưa tải lên hoàn tất."
+            );
+            case DOCUMENT_REQUIRED -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "KYC_DOCUMENT_REQUIRED",
+                    "Cần ít nhất một tài liệu KYC hợp lệ."
+            );
+            case PROFILE_INCOMPLETE -> buildError(
+                    HttpStatus.BAD_REQUEST,
+                    "SELLER_PROFILE_INCOMPLETE",
+                    "Thông tin hồ sơ người bán chưa hoàn tất."
+            );
+        };
     }
 
     @ExceptionHandler(KycDocumentTooLargeException.class)
@@ -488,6 +592,30 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 "KYC_DOCUMENT_NOT_FOUND",
                 "Không tìm thấy tài liệu."
+        );
+    }
+
+    @ExceptionHandler(KycDocumentDeleteNotAllowedException.class)
+    public ResponseEntity<ApiErrorResponse> handleKycDocumentDeleteNotAllowed(
+            KycDocumentDeleteNotAllowedException ex
+    ) {
+        return buildError(
+                HttpStatus.CONFLICT,
+                "KYC_DOCUMENT_DELETE_NOT_ALLOWED",
+                "KYC documents cannot be deleted while the application is pending review or approved.",
+                java.util.Map.of("kyc_status", ex.getKycStatus().name())
+        );
+    }
+
+    @ExceptionHandler(InvalidKycDocumentIdException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidKycDocumentId(
+            InvalidKycDocumentIdException ex
+    ) {
+        return buildError(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "VALIDATION_ERROR",
+                "documentId must be a valid UUID.",
+                java.util.Map.of("field", "documentId")
         );
     }
 
