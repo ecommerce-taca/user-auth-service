@@ -32,6 +32,15 @@ create_topic "notification.commands.v1" 3
 create_topic "user.events.v1" 3
 create_topic "shop.events.v1" 3
 create_topic "auth-user.events.dlq.v1" 1
+create_topic "product.events.v1" 3
+create_topic "sku.events.v1" 3
+create_topic "catalog.events.v1" 3
+create_topic "category.events.v1" 3
+create_topic "inventory.events.v1" 3
+create_topic "order.events.v1" 3
+create_topic "rating.events.v1" 3
+create_topic "product-catalog.events.dlq.v1" 1
+create_topic "search.events.dlq.v1" 1
 
 echo "Kafka topic bootstrap completed."
 
