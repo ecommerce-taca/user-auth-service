@@ -37,6 +37,7 @@ create_topic "sku.events.v1" 3
 create_topic "catalog.events.v1" 3
 create_topic "category.events.v1" 3
 create_topic "inventory.events.v1" 3
+create_topic "inventory.events.v1.dlq" 1
 create_topic "order.events.v1" 3
 create_topic "rating.events.v1" 3
 create_topic "product-catalog.events.dlq.v1" 1
