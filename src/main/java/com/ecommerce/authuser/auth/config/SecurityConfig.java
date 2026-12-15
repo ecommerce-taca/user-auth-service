@@ -24,6 +24,8 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth ->
                         auth
+                                .requestMatchers(HttpMethod.GET, "/api/v1/internal/shops/*/pickup-address")
+                                .permitAll()
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/.well-known/jwks.json"
