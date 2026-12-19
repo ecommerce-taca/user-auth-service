@@ -556,3 +556,7 @@ Nếu token hết hạn, frontend nên hiển thị thông báo rõ ràng và ch
 - Khi thay đổi event schema, cập nhật contract trong `docs/contracts/` và test tương ứng.
 - Với local, `AUTH_PUBLIC_BASE_URL=http://localhost:3000` là hợp lý nếu frontend chạy local.
 - Với staging/production, luôn dùng HTTPS cho public base URL.
+
+## Địa chỉ lấy hàng cho Order
+
+Đặt `AUTH_USER_INTERNAL_TOKEN` trong môi trường Auth User và cùng giá trị ở `.env` của Order. `GET /api/v1/internal/shops/{shopId}/pickup-address` trả snapshot kho seller cho Order/Checkout; thiếu token trả 401, shop không tồn tại trả 404, kho chưa hoàn tất trả 409. Chỉ cho phép service nội bộ gọi route này, không mở qua Gateway.
