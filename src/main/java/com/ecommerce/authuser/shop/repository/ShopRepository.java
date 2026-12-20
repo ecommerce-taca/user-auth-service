@@ -14,6 +14,8 @@ public interface ShopRepository extends JpaRepository<Shop, UUID> {
 
     Optional<Shop> findByIdAndDeletedAtIsNull(UUID shopId);
 
+    Optional<Shop> findBySlugAndDeletedAtIsNull(String slug);
+
     Optional<Shop> findByOwner_IdAndDeletedAtIsNull(UUID ownerUserId);
 
     boolean existsByOwner_IdAndDeletedAtIsNull(UUID ownerUserId);

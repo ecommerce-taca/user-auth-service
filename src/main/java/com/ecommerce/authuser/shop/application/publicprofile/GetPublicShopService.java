@@ -25,12 +25,13 @@ public class GetPublicShopService {
 
     @Transactional(readOnly = true)
     public GetPublicShopResult get(GetPublicShopQuery query) {
-        if (query == null || query.shopId() == null) {
+        if (query == null || (query.shopId() == null && (query.slug() == null || query.slug().isBlank()))) {
             throw new InvalidPublicShopQueryException();
         }
 
-        Shop shop = shopRepository
-                .findByIdAndDeletedAtIsNull(query.shopId())
+        Shop shop = (query.shopId() != null
+                ? shopRepository.findByIdAndDeletedAtIsNull(query.shopId())
+                : shopRepository.findBySlugAndDeletedAtIsNull(query.slug()))
                 .orElseThrow(ShopNotFoundException::new);
 
         if (shop.getStatus() == ShopStatus.DELETED) {

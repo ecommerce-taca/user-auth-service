@@ -135,6 +135,10 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+    volumes:
+      - auth_user_kafka_data:/var/lib/kafka/data
 
     healthcheck:
       test:
@@ -168,3 +172,5 @@ services:
 
 volumes:
   auth_user_mysql_data:
+  auth_user_kafka_data:
+    name: auth_user_kafka_data

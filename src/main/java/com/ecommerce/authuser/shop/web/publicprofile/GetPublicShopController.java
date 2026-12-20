@@ -21,12 +21,17 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Locale;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/shops")
 @RequiredArgsConstructor
 public class GetPublicShopController {
+
+    private static final int MIN_SLUG_LENGTH = 3;
+    private static final int MAX_SLUG_LENGTH = 160;
+    private static final String SLUG_PATTERN = "[a-z0-9]+(?:-[a-z0-9]+)*";
 
     private final GetPublicShopService getPublicShopService;
 
@@ -38,18 +43,10 @@ public class GetPublicShopController {
             @RequestHeader(name = "X-Request-ID", required = false) String requestId
     ) {
 
-        UUID parsedShopId =
-                CanonicalUuidParser.parse(
-                        shopId,
-                        InvalidPublicShopQueryException::new
-                );
+        GetPublicShopQuery query = toQuery(shopId);
 
         GetPublicShopResult result =
-                getPublicShopService.get(
-                        new GetPublicShopQuery(
-                                parsedShopId
-                        )
-                );
+                getPublicShopService.get(query);
 
         String logoUrl =
                 shopAssetUrlPort.resolveLogoUrl(
@@ -77,5 +74,34 @@ public class GetPublicShopController {
         return ResponseEntity.ok(
                 response
         );
+    }
+
+    private GetPublicShopQuery toQuery(String identifier) {
+        if (identifier == null || identifier.isBlank()) {
+            throw new InvalidPublicShopQueryException();
+        }
+
+        try {
+            UUID parsedShopId = CanonicalUuidParser.parse(
+                    identifier,
+                    InvalidPublicShopQueryException::new
+            );
+            return GetPublicShopQuery.byId(parsedShopId);
+        } catch (InvalidPublicShopQueryException ignored) {
+            return GetPublicShopQuery.bySlug(validateSlug(identifier));
+        }
+    }
+
+    private String validateSlug(String value) {
+        String slug = value.strip().toLowerCase(Locale.ROOT);
+        int length = slug.codePointCount(0, slug.length());
+
+        if (length < MIN_SLUG_LENGTH
+                || length > MAX_SLUG_LENGTH
+                || !slug.matches(SLUG_PATTERN)) {
+            throw new InvalidPublicShopQueryException();
+        }
+
+        return slug;
     }
 }
