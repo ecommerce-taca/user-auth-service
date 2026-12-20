@@ -250,7 +250,11 @@ public class SubmitKycService {
                                 "document_types",
                                 documentTypes,
                                 "expires_at",
-                                kycCase.getExpiresAt().toString()
+                                kycCase.getExpiresAt().toString(),
+                                "kyc_status",
+                                shop.getKycStatus().name(),
+                                "version",
+                                shop.getVersion()
                         )
                 );
 

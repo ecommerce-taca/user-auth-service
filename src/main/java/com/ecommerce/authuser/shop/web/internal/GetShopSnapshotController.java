@@ -3,11 +3,8 @@ package com.ecommerce.authuser.shop.web.internal;
 import com.ecommerce.authuser.common.id.CanonicalUuidParser;
 import com.ecommerce.authuser.common.web.RequestIdResolver;
 import com.ecommerce.authuser.internal.security.InternalServiceTokenVerifier;
-import com.ecommerce.authuser.shop.application.snapshot.GetShopSnapshotQuery;
-import com.ecommerce.authuser.shop.application.snapshot.GetShopSnapshotResult;
 import com.ecommerce.authuser.shop.application.snapshot.GetShopSnapshotService;
 import com.ecommerce.authuser.shop.exception.InvalidPublicShopQueryException;
-import com.ecommerce.authuser.shop.port.ShopAssetUrlPort;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Internal endpoint for product-catalog-service read-through ShopSnapshot fallback.
+ * Internal endpoint for product-catalog-service read-through ShopSnapshot sync.
  * Not routed by the API Gateway; callers authenticate with {@code X-Internal-Service-Token}.
  */
 @RestController
@@ -31,7 +28,6 @@ public class GetShopSnapshotController {
 
     private final InternalServiceTokenVerifier internalServiceTokenVerifier;
     private final GetShopSnapshotService getShopSnapshotService;
-    private final ShopAssetUrlPort shopAssetUrlPort;
 
     @GetMapping("/{shopId}/snapshot")
     public ResponseEntity<GetShopSnapshotResponse> getSnapshot(
@@ -47,15 +43,8 @@ public class GetShopSnapshotController {
                         InvalidPublicShopQueryException::new
                 );
 
-        GetShopSnapshotResult result =
-                getShopSnapshotService.get(
-                        new GetShopSnapshotQuery(parsedShopId)
-                );
-
-        String logoUrl =
-                shopAssetUrlPort.resolveLogoUrl(
-                        result.logoObjectKey()
-                );
+        GetShopSnapshotService.ShopSnapshotResult result =
+                getShopSnapshotService.get(parsedShopId);
 
         GetShopSnapshotResponse response =
                 new GetShopSnapshotResponse(
@@ -63,7 +52,7 @@ public class GetShopSnapshotController {
                                 result.shopId(),
                                 result.name(),
                                 result.slug(),
-                                logoUrl,
+                                result.logoUrl(),
                                 result.status(),
                                 result.kycStatus(),
                                 result.version(),

@@ -369,6 +369,8 @@ public class AdminKycReviewService {
         Map<String, Object> payload = new LinkedHashMap<>();
 
         payload.put("shop_id", shop.getId().toString());
+        payload.put("kyc_status", shop.getKycStatus().name());
+        payload.put("version", shop.getVersion());
 
         payload.put(
                 "kyc_case_id",
@@ -422,6 +424,10 @@ public class AdminKycReviewService {
         payload.put("new_status", newStatus.name());
         payload.put("reason", "KYC_APPROVED");
         payload.put("changed_at", changedAt.toString());
+        payload.put("kyc_status", shop.getKycStatus().name());
+        payload.put("version", shop.getVersion());
+        payload.put("kyc_status", shop.getKycStatus().name());
+        payload.put("version", shop.getVersion());
 
         OutboxEvent event =
                 OutboxEvent.createWithActor(

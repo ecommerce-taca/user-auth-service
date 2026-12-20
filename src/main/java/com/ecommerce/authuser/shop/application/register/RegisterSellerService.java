@@ -165,7 +165,11 @@ public class RegisterSellerService {
                                 user.getId().toString(),
 
                                 "status",
-                                shop.getStatus().name()
+                                shop.getStatus().name(),
+                                "kyc_status",
+                                shop.getKycStatus().name(),
+                                "version",
+                                shop.getVersion()
                         )
                 );
 
