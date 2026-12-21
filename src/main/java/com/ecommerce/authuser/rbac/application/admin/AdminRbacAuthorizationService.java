@@ -22,6 +22,22 @@ public class AdminRbacAuthorizationService {
     private final UserRoleRepository userRoleRepository;
 
     @Transactional(readOnly = true)
+    public void requireUserRead(UUID actorUserId) {
+        requireSystemPermissionOrSuperAdmin(
+                actorUserId,
+                RbacKeys.Permissions.USER_READ
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public void requireShopRead(UUID actorUserId) {
+        requireSystemPermissionOrSuperAdmin(
+                actorUserId,
+                RbacKeys.Permissions.SHOP_READ
+        );
+    }
+
+    @Transactional(readOnly = true)
     public void requireRoleRead(UUID actorUserId) {
         requireSystemPermissionOrSuperAdmin(
                 actorUserId,

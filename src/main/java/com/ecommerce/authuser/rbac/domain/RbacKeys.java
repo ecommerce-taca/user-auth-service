@@ -55,6 +55,9 @@ public final class RbacKeys {
         /** Cross-service: enforced by order-commerce. */
         public static final String VOUCHER_MANAGE = "VOUCHER_MANAGE";
 
+        /** Cross-service: enforced by inventory-services (requires MFA step-up). */
+        public static final String INVENTORY_RECONCILIATION_READ = "inventory.reconciliation.read";
+
         private Permissions() {
         }
     }

@@ -146,4 +146,14 @@ public interface UserRoleRepository extends JpaRepository<UserRole, UUID> {
     List<String> findActiveSystemPermissionKeys(
             @Param("userId") UUID userId
     );
+
+    @Query("""
+        select distinct ur.user.id, ur.role.roleKey
+        from UserRole ur
+        where ur.user.id in :userIds
+            and ur.revokedAt is null
+        """)
+    List<Object[]> findActiveRoleKeysByUserIds(
+            @Param("userIds") Collection<UUID> userIds
+    );
 }
