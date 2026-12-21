@@ -136,7 +136,8 @@ class RbacIntegrationTest extends BaseIntegrationTest {
                 "ROLE_READ",
                 "ROLE_ASSIGN",
                 "SEARCH_ADMIN",
-                "VOUCHER_MANAGE"
+                "VOUCHER_MANAGE",
+                "inventory.reconciliation.read"
         );
 
         List<String> shopPermissions = List.of(
@@ -234,7 +235,8 @@ class RbacIntegrationTest extends BaseIntegrationTest {
                 "SHOP_UPDATE",
                 "SELLER_STAFF_MANAGE",
                 "SEARCH_ADMIN",
-                "VOUCHER_MANAGE"
+                "VOUCHER_MANAGE",
+                "inventory.reconciliation.read"
         );
     }
 
@@ -256,10 +258,13 @@ class RbacIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("RBAC - CATALOG_ADMIN should have no seeded permissions")
-    void catalogAdminShouldHaveNoSeededPermissions() {
+    @DisplayName("RBAC - CATALOG_ADMIN should have expected permissions")
+    void catalogAdminShouldHaveExpectedPermissions() {
 
-        assertRoleHasNoPermissions("CATALOG_ADMIN");
+        assertRoleHasPermissions(
+                "CATALOG_ADMIN",
+                "SEARCH_ADMIN"
+        );
     }
 
     @Test
