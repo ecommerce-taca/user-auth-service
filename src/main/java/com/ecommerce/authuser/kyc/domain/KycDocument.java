@@ -176,6 +176,14 @@ public class KycDocument {
         uploadedAt = now;
     }
 
+    public void sealUpload(String sealedKey, Instant now) {
+        if (sealedKey == null || sealedKey.isBlank() || sealedKey.length() > 512) {
+            throw new IllegalArgumentException("Invalid sealed key");
+        }
+        markUploaded(now);
+        objectKey = sealedKey;
+    }
+
     public void markVerified(Instant now) {
         Objects.requireNonNull(now);
 

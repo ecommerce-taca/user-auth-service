@@ -52,6 +52,14 @@ spring:
         linger.ms: 5
 
 auth:
+  kyc-storage:
+    internal-endpoint: ${KYC_STORAGE_INTERNAL_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${KYC_STORAGE_PUBLIC_ENDPOINT:http://localhost:9000}
+    bucket: ${KYC_STORAGE_BUCKET:auth-private}
+    access-key: ${KYC_STORAGE_ACCESS_KEY}
+    secret-key: ${KYC_STORAGE_SECRET_KEY}
+    region: ${KYC_STORAGE_REGION:us-east-1}
+    initialize-local-bucket: ${KYC_STORAGE_INITIALIZE_LOCAL_BUCKET:false}
   internal:
     # X-Internal-Service-Token for /api/v1/internal/** (checkout-service, order-service).
     # Empty = internal endpoints reject every call.

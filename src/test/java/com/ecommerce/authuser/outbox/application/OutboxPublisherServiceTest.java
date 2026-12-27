@@ -436,7 +436,8 @@ class OutboxPublisherServiceTest {
                 outboxTopicResolver,
                 kafkaOutboxMessageProducer,
                 properties,
-                meterRegistry
+                meterRegistry,
+                org.mockito.Mockito.mock(com.ecommerce.authuser.kyc.port.KycObjectStoragePort.class)
         );
     }
 

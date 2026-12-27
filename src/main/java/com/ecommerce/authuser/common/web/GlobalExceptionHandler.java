@@ -61,6 +61,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(KycStorageUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleKycStorageUnavailable(KycStorageUnavailableException ex) {
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, "KYC_STORAGE_UNAVAILABLE",
+                "Không thể truy cập tài liệu KYC lúc này. Vui lòng thử lại.");
+    }
+
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleEmailExists(EmailAlreadyExistsException ex) {
         return buildError(

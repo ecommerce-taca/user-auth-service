@@ -19,6 +19,11 @@ public interface KycObjectStoragePort {
             String objectKey
     );
 
+    // Copy an upload into a key that has never been exposed for PUT.
+    boolean copyObject(String sourceKey, String destinationKey);
+
+    void deleteObject(String objectKey);
+
     record PresignResult(
             String uploadUrl,
             Instant expiresAt,

@@ -13,10 +13,25 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@Profile("!prod")
+@Profile("test")
 public class MockKycObjectStorageAdapter implements KycObjectStoragePort {
 
     private final Map<String, ObjectMetadata> objects = new ConcurrentHashMap<>();
+
+    @Override
+    public boolean copyObject(String sourceKey, String destinationKey) {
+        ObjectMetadata metadata = objects.get(sourceKey);
+        if (metadata == null) {
+            return false;
+        }
+        objects.put(destinationKey, metadata);
+        return true;
+    }
+
+    @Override
+    public void deleteObject(String objectKey) {
+        objects.remove(objectKey);
+    }
 
     @Override
     public PresignResult presignUpload(

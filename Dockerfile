@@ -21,7 +21,7 @@ COPY src/ src/
 
 # Tests should run in CI before image build. The image build only packages the app.
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B -ntp clean package -DskipTests
+    ./mvnw -B -ntp clean package -Dmaven.test.skip=true
 
 
 # =========================

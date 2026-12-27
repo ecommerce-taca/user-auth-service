@@ -4,6 +4,7 @@
 
 # Build output
 target/
+src/test/
 
 # IDE
 .idea/

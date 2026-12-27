@@ -14,6 +14,10 @@ import com.ecommerce.authuser.kyc.port.KycObjectStoragePort;
 
 import com.ecommerce.authuser.kyc.repository.KycCaseRepository;
 import com.ecommerce.authuser.kyc.repository.KycDocumentRepository;
+import com.ecommerce.authuser.common.id.UuidV7Generator;
+import com.ecommerce.authuser.outbox.domain.OutboxAggregateType;
+import com.ecommerce.authuser.outbox.domain.OutboxEvent;
+import com.ecommerce.authuser.outbox.repository.OutboxEventRepository;
 
 import com.ecommerce.authuser.rbac.domain.RbacKeys;
 import com.ecommerce.authuser.rbac.repository.UserRoleRepository;
@@ -34,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.ecommerce.authuser.kyc.exception.InvalidKycDocumentException.Reason.*;
@@ -53,6 +58,7 @@ public class CompleteKycDocumentService {
     private final KycDocumentRepository kycDocumentRepository;
 
     private final KycObjectStoragePort kycObjectStoragePort;
+    private final OutboxEventRepository outboxEventRepository;
 
     @Transactional
     public CompleteKycDocumentResult complete(CompleteKycDocumentCommand command) {
@@ -105,18 +111,35 @@ public class CompleteKycDocumentService {
                 sha256
         );
 
+        // The PUT URL can be reused until expiry. Verify a private copy that
+        // was never exposed to the uploader, and serve only that copy.
+        String uploadKey = document.getObjectKey();
+        String sealedKey = "private/kyc-sealed/" + shop.getId() + "/" + UuidV7Generator.generate();
+        if (!kycObjectStoragePort.copyObject(uploadKey, sealedKey)) {
+            throw new InvalidKycDocumentException(VERIFICATION_FAILED);
+        }
         KycObjectStoragePort.ObjectMetadata objectMetadata =
                 kycObjectStoragePort
-                        .findObjectMetadata(document.getObjectKey())
+                        .findObjectMetadata(sealedKey)
                         .orElseThrow(() -> new InvalidKycDocumentException(VERIFICATION_FAILED));
-
-        validateStorageMetadata(document, objectMetadata);
+        try {
+            validateStorageMetadata(document, objectMetadata);
+        } catch (InvalidKycDocumentException ex) {
+            kycObjectStoragePort.deleteObject(sealedKey);
+            throw ex;
+        }
 
         Instant now = Instant.now();
 
-        document.markUploaded(now);
+        document.sealUpload(sealedKey, now);
 
         kycDocumentRepository.saveAndFlush(document);
+        outboxEventRepository.save(OutboxEvent.createWithActor(
+                OutboxAggregateType.KYC, document.getId(), command.userId(),
+                "kyc.document.delete_requested", (short) 1, shop.getId().toString(),
+                Map.of("shop_id", shop.getId().toString(),
+                        "document_id", document.getId().toString(), "object_key", uploadKey)
+        ));
 
         return new CompleteKycDocumentResult(
                 document.getId(),

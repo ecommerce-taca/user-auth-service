@@ -4,6 +4,15 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
 
+auth:
+  kyc-storage:
+    internal-endpoint: ${KYC_STORAGE_INTERNAL_ENDPOINT:}
+    public-endpoint: ${KYC_STORAGE_PUBLIC_ENDPOINT:}
+    bucket: ${KYC_STORAGE_BUCKET:}
+    access-key: ${KYC_STORAGE_ACCESS_KEY:}
+    secret-key: ${KYC_STORAGE_SECRET_KEY:}
+    region: ${KYC_STORAGE_REGION:us-east-1}
+
 
 management:
   endpoints:

@@ -1,6 +1,7 @@
 package com.ecommerce.authuser.outbox.application;
 
 import com.ecommerce.authuser.outbox.domain.OutboxEvent;
+import com.ecommerce.authuser.kyc.port.KycObjectStoragePort;
 import com.ecommerce.authuser.outbox.repository.OutboxEventRepository;
 import com.ecommerce.authuser.outbox.infrastructure.kafka.KafkaOutboxMessageProducer;
 import com.ecommerce.authuser.outbox.infrastructure.kafka.OutboxPublisherProperties;
@@ -29,6 +30,7 @@ public class OutboxPublisherService {
     private final OutboxTopicResolver outboxTopicResolver;
     private final KafkaOutboxMessageProducer kafkaOutboxMessageProducer;
     private final OutboxPublisherProperties properties;
+    private final KycObjectStoragePort kycStorage;
 
     private static final Logger log = LoggerFactory.getLogger(OutboxPublisherService.class);
 
@@ -44,7 +46,8 @@ public class OutboxPublisherService {
             OutboxTopicResolver outboxTopicResolver,
             KafkaOutboxMessageProducer kafkaOutboxMessageProducer,
             OutboxPublisherProperties properties,
-            MeterRegistry meterRegistry
+            MeterRegistry meterRegistry,
+            KycObjectStoragePort kycStorage
     ) {
         this.outboxEventRepository = outboxEventRepository;
         this.outboxPayloadProtector = outboxPayloadProtector;
@@ -52,6 +55,7 @@ public class OutboxPublisherService {
         this.kafkaOutboxMessageProducer = kafkaOutboxMessageProducer;
         this.properties = properties;
         this.meterRegistry = meterRegistry;
+        this.kycStorage = kycStorage;
     }
 
     @Transactional
@@ -86,6 +90,18 @@ public class OutboxPublisherService {
             );
 
             payloadForDlq = payload;
+
+            // Handle the local storage side effect before acknowledging the
+            // outbox event. DELETE is idempotent across retries and crashes.
+            if ("kyc.document.delete_requested".equals(event.getEventType())) {
+                Object key = payload.get("object_key");
+                if (!(key instanceof String objectKey)
+                        || !(objectKey.startsWith("private/kyc/")
+                        || objectKey.startsWith("private/kyc-sealed/"))) {
+                    throw new IllegalArgumentException("Invalid KYC object key");
+                }
+                kycStorage.deleteObject(objectKey);
+            }
 
             KafkaOutboxMessage envelope = toKafkaMessage(event, payload);
             topic = outboxTopicResolver.resolveTopic(event);
