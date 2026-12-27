@@ -66,13 +66,16 @@ public class UpdateSellerProfileService {
 
         String businessName = requiredText(command.businessName(), 200);
 
-        String taxCode = normalizeTaxCode(command.taxCode());
+        boolean hasIncomingTaxCode = command.taxCode() != null && !command.taxCode().isBlank();
+        String taxCode = hasIncomingTaxCode
+                ? normalizeTaxCode(command.taxCode())
+                : preserveExistingTaxCode(shop.getTaxCode());
 
         String description = optionalText(command.description(), 2000);
 
         String logoObjectKey = validateLogoObjectKey(command.logoObjectKey());
 
-        if (shopRepository.existsByTaxCodeAndIdNot(taxCode, shop.getId())) {
+        if (hasIncomingTaxCode && shopRepository.existsByTaxCodeAndIdNot(taxCode, shop.getId())) {
             throw new TaxCodeAlreadyExistsException();
         }
 
@@ -178,6 +181,11 @@ public class UpdateSellerProfileService {
         }
 
         return normalized;
+    }
+
+    private String preserveExistingTaxCode(String existingTaxCode) {
+        normalizeTaxCode(existingTaxCode);
+        return existingTaxCode;
     }
 
     private String normalizeTaxCode(String value) {
