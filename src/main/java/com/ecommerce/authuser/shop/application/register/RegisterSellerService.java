@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -149,6 +150,18 @@ public class RegisterSellerService {
             Shop shop,
             User user
     ) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("shop_id", shop.getId().toString());
+        payload.put("owner_user_id", user.getId().toString());
+        payload.put("name", shop.getName());
+        payload.put("slug", shop.getSlug());
+        payload.put("status", shop.getStatus().name());
+        payload.put("kyc_status", shop.getKycStatus().name());
+        payload.put("version", shop.getVersion());
+        if (shop.getCreatedAt() != null) {
+            payload.put("created_at", shop.getCreatedAt().toString());
+        }
+
         OutboxEvent event =
                 OutboxEvent.createWithActor(
                         OutboxAggregateType.SHOP,
@@ -157,20 +170,7 @@ public class RegisterSellerService {
                         "shop.created",
                         EVENT_SCHEMA_VERSION,
                         shop.getId().toString(),
-                        Map.of(
-                                "shop_id",
-                                shop.getId().toString(),
-
-                                "owner_user_id",
-                                user.getId().toString(),
-
-                                "status",
-                                shop.getStatus().name(),
-                                "kyc_status",
-                                shop.getKycStatus().name(),
-                                "version",
-                                shop.getVersion()
-                        )
+                        payload
                 );
 
         outboxEventRepository.save(event);
