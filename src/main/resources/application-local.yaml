@@ -79,7 +79,7 @@ auth:
     expiry-days: ${AUTH_KYC_SUBMISSION_EXPIRY_DAYS:30}
 
   notification-links:
-    public-base-url: ${AUTH_PUBLIC_BASE_URL:https://taca.vn}
+    public-base-url: ${AUTH_PUBLIC_BASE_URL:https://taca.thanhtanengineer.id.vn}
     email-verification-path: ${AUTH_EMAIL_VERIFICATION_PATH:/verify}
     password-reset-path: ${AUTH_PASSWORD_RESET_PATH:/reset-password}
 

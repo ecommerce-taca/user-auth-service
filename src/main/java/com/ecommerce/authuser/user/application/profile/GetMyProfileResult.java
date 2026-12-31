@@ -16,6 +16,8 @@ public record GetMyProfileResult(
         List<String> roles,
         String status,
         UUID defaultShopId,
+        boolean googleLinked,
+        List<String> linkedProviders,
         Instant createdAt,
         Instant updatedAt
 ) {

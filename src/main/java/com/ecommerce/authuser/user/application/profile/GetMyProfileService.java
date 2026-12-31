@@ -1,5 +1,8 @@
 package com.ecommerce.authuser.user.application.profile;
 
+import com.ecommerce.authuser.auth.externalidentity.ExternalIdentityProvider;
+import com.ecommerce.authuser.auth.externalidentity.ExternalIdentityRepository;
+
 import com.ecommerce.authuser.rbac.domain.UserRole;
 import com.ecommerce.authuser.rbac.repository.UserRoleRepository;
 
@@ -27,6 +30,8 @@ public class GetMyProfileService {
 
     private final ShopRepository shopRepository;
 
+    private final ExternalIdentityRepository externalIdentityRepository;
+
     @Transactional(readOnly = true)
     public GetMyProfileResult get(UUID userId) {
 
@@ -48,6 +53,16 @@ public class GetMyProfileService {
                 .map(shop -> shop.getId())
                 .orElse(null);
 
+        List<String> linkedProviders = externalIdentityRepository
+                .findDistinctProvidersByUserId(user.getId())
+                .stream()
+                .map(ExternalIdentityProvider::name)
+                .distinct()
+                .sorted()
+                .toList();
+
+        boolean googleLinked = linkedProviders.contains(ExternalIdentityProvider.GOOGLE.name());
+
         return new GetMyProfileResult(
                 user.getId(),
                 user.getFullName(),
@@ -59,6 +74,8 @@ public class GetMyProfileService {
                 roles,
                 user.getStatus().name(),
                 defaultShopId,
+                googleLinked,
+                linkedProviders,
                 user.getCreatedAt(),
                 user.getUpdatedAt()
         );
