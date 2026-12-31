@@ -5,4 +5,6 @@ import java.util.UUID;
 public interface ShopFollowerCountPort {
 
     long countFollowers(UUID shopId);
+
+    boolean isFollowing(UUID shopId, UUID userId);
 }

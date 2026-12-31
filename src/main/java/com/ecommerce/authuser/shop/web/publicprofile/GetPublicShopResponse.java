@@ -32,6 +32,9 @@ public record GetPublicShopResponse(
             @JsonProperty("follower_count")
             long followerCount,
 
+            @JsonProperty("is_following")
+            boolean following,
+
             @JsonProperty("created_at")
             Instant createdAt
     ) {

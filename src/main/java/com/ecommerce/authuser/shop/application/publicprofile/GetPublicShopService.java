@@ -43,6 +43,9 @@ public class GetPublicShopService {
         long followerCount = shopFollowerCountPort
                 .countFollowers(shop.getId());
 
+        boolean following = query.actorUserId() != null
+                && shopFollowerCountPort.isFollowing(shop.getId(), query.actorUserId());
+
         return new GetPublicShopResult(
                 shop.getId(),
                 shop.getName(),
@@ -52,6 +55,7 @@ public class GetPublicShopService {
                 verified,
                 shop.getStatus(),
                 followerCount,
+                following,
                 shop.getCreatedAt()
         );
     }
