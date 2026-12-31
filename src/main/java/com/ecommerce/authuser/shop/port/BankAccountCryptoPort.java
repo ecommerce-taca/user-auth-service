@@ -6,6 +6,8 @@ public interface BankAccountCryptoPort {
             String plaintext
     );
 
+    String decrypt(byte[] ciphertext, String keyVersion);
+
     record EncryptionResult(
             byte[] ciphertext,
             String keyVersion

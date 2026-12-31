@@ -28,6 +28,8 @@ spring:
     locations: classpath:db/migration
 
 auth:
+  bank:
+    encryption-key-base64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
   internal:
     service-token: "test-internal-token"
 
