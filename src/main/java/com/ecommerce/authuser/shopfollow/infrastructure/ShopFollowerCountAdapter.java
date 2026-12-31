@@ -1,6 +1,7 @@
 package com.ecommerce.authuser.shopfollow.infrastructure;
 
 import com.ecommerce.authuser.shop.port.ShopFollowerCountPort;
+import com.ecommerce.authuser.shopfollow.domain.ShopFollowId;
 import com.ecommerce.authuser.shopfollow.repository.ShopFollowRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -25,5 +26,21 @@ public class ShopFollowerCountAdapter implements ShopFollowerCountPort {
         );
 
         return shopFollowRepository.countById_ShopId(shopId);
+    }
+
+    @Override
+    public boolean isFollowing(UUID shopId, UUID userId) {
+
+        Objects.requireNonNull(
+                shopId,
+                "shopId must not be null"
+        );
+
+        Objects.requireNonNull(
+                userId,
+                "userId must not be null"
+        );
+
+        return shopFollowRepository.existsById(new ShopFollowId(userId, shopId));
     }
 }

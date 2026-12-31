@@ -14,6 +14,7 @@ public record GetPublicShopResult(
         boolean verified,
         ShopStatus status,
         long followerCount,
+        boolean following,
         Instant createdAt
 ) {
 }

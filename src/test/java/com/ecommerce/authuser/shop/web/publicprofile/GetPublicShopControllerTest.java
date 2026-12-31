@@ -11,6 +11,7 @@ import com.ecommerce.authuser.shopfollow.application.count.GetFollowerCountServi
 import com.ecommerce.authuser.shopfollow.web.count.GetFollowerCountController;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -36,6 +37,7 @@ class GetPublicShopControllerTest {
                     new GetPublicShopController(getPublicShopService, shopAssetUrlPort),
                     new GetFollowerCountController(getFollowerCountService)
             )
+            .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
 
@@ -43,7 +45,7 @@ class GetPublicShopControllerTest {
 
     @Test
     void getPublicShop_shouldReturn200ForCanonicalUuid() throws Exception {
-        when(getPublicShopService.get(GetPublicShopQuery.byId(shopId))).thenReturn(sampleResult());
+        when(getPublicShopService.get(GetPublicShopQuery.byId(shopId))).thenReturn(sampleResult(false));
         when(shopAssetUrlPort.resolveLogoUrl("shops/logo.png")).thenReturn("https://cdn.example/logo.png");
 
         mockMvc.perform(get("/api/v1/shops/{shopId}", shopId.toString()))
@@ -55,19 +57,33 @@ class GetPublicShopControllerTest {
                 .andExpect(jsonPath("$.data.is_verified").value(true))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.data.follower_count").value(120))
+                .andExpect(jsonPath("$.data.is_following").value(false))
                 .andExpect(jsonPath("$.meta.request_id").exists());
     }
 
     @Test
     void getPublicShop_shouldReturn200ForValidSlug() throws Exception {
-        when(getPublicShopService.get(GetPublicShopQuery.bySlug("tgdd-vip-mvp-1"))).thenReturn(sampleResult());
+        when(getPublicShopService.get(GetPublicShopQuery.bySlug("tgdd-vip-mvp-1"))).thenReturn(sampleResult(false));
         when(shopAssetUrlPort.resolveLogoUrl("shops/logo.png")).thenReturn("https://cdn.example/logo.png");
 
         mockMvc.perform(get("/api/v1/shops/{shopId}", "tgdd-vip-mvp-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(shopId.toString()))
                 .andExpect(jsonPath("$.data.slug").value("tgdd-vip-mvp-1"))
+                .andExpect(jsonPath("$.data.is_following").value(false))
                 .andExpect(jsonPath("$.meta.request_id").exists());
+    }
+
+    @Test
+    void getPublicShop_guestShouldIgnoreUserIdQueryParam() throws Exception {
+        UUID victimUserId = UUID.fromString("01912f31-7a1b-7c12-9c55-8b1c34a6d999");
+        when(getPublicShopService.get(GetPublicShopQuery.byId(shopId, null))).thenReturn(sampleResult(false));
+        when(shopAssetUrlPort.resolveLogoUrl("shops/logo.png")).thenReturn("https://cdn.example/logo.png");
+
+        mockMvc.perform(get("/api/v1/shops/{shopId}", shopId.toString())
+                        .queryParam("user_id", victimUserId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.is_following").value(false));
     }
 
     @Test
@@ -111,7 +127,7 @@ class GetPublicShopControllerTest {
         verifyNoInteractions(getFollowerCountService);
     }
 
-    private GetPublicShopResult sampleResult() {
+    private GetPublicShopResult sampleResult(boolean following) {
         return new GetPublicShopResult(
                 shopId,
                 "TGDD VIP",
@@ -121,6 +137,7 @@ class GetPublicShopControllerTest {
                 true,
                 ShopStatus.ACTIVE,
                 120L,
+                following,
                 Instant.parse("2026-08-01T09:00:00Z")
         );
     }

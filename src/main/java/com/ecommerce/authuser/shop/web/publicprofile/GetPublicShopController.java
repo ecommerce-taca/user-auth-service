@@ -14,6 +14,8 @@ import com.ecommerce.authuser.shop.port.ShopAssetUrlPort;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,11 +41,14 @@ public class GetPublicShopController {
 
     @GetMapping("/{shopId}")
     public ResponseEntity<GetPublicShopResponse> getPublicShop(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable String shopId,
             @RequestHeader(name = "X-Request-ID", required = false) String requestId
     ) {
 
-        GetPublicShopQuery query = toQuery(shopId);
+        UUID actorUserId = resolveActorUserId(jwt);
+
+        GetPublicShopQuery query = toQuery(shopId, actorUserId);
 
         GetPublicShopResult result =
                 getPublicShopService.get(query);
@@ -64,6 +69,7 @@ public class GetPublicShopController {
                                 result.verified(),
                                 result.status(),
                                 result.followerCount(),
+                                result.following(),
                                 result.createdAt()
                         ),
                         new GetPublicShopResponse.Meta(
@@ -76,7 +82,19 @@ public class GetPublicShopController {
         );
     }
 
-    private GetPublicShopQuery toQuery(String identifier) {
+    private UUID resolveActorUserId(Jwt jwt) {
+        if (jwt == null || jwt.getSubject() == null || jwt.getSubject().isBlank()) {
+            return null;
+        }
+
+        try {
+            return UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    private GetPublicShopQuery toQuery(String identifier, UUID actorUserId) {
         if (identifier == null || identifier.isBlank()) {
             throw new InvalidPublicShopQueryException();
         }
@@ -86,9 +104,9 @@ public class GetPublicShopController {
                     identifier,
                     InvalidPublicShopQueryException::new
             );
-            return GetPublicShopQuery.byId(parsedShopId);
+            return GetPublicShopQuery.byId(parsedShopId, actorUserId);
         } catch (InvalidPublicShopQueryException ignored) {
-            return GetPublicShopQuery.bySlug(validateSlug(identifier));
+            return GetPublicShopQuery.bySlug(validateSlug(identifier), actorUserId);
         }
     }
 
