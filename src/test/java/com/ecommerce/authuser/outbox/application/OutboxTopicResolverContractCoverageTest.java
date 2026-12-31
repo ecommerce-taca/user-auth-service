@@ -13,7 +13,8 @@ class OutboxTopicResolverContractCoverageTest {
     private static final Set<String> DOCUMENTED_NOTIFICATION_COMMAND_TYPES = Set.of(
             "AUTH_VERIFICATION_REQUESTED",
             "PASSWORD_RESET_REQUESTED",
-            "PHONE_OTP_REQUESTED"
+            "PHONE_OTP_REQUESTED",
+            "SELLER_BANK_CHANGE_UPDATED"
     );
 
     private static final Set<String> DOCUMENTED_USER_EVENT_TYPES = Set.of(

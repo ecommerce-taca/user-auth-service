@@ -13,7 +13,8 @@ public class OutboxTopicResolver {
     public static final Set<String> NOTIFICATION_COMMAND_TYPES = Set.of(
             "AUTH_VERIFICATION_REQUESTED",
             "PASSWORD_RESET_REQUESTED",
-            "PHONE_OTP_REQUESTED"
+            "PHONE_OTP_REQUESTED",
+            "SELLER_BANK_CHANGE_UPDATED"
     );
 
     public static final Set<String> USER_EVENT_TYPES = Set.of(

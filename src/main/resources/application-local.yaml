@@ -52,6 +52,8 @@ spring:
         linger.ms: 5
 
 auth:
+  bank:
+    encryption-key-base64: ${AUTH_BANK_ENCRYPTION_KEY_BASE64}
   kyc-storage:
     internal-endpoint: ${KYC_STORAGE_INTERNAL_ENDPOINT:http://localhost:9000}
     public-endpoint: ${KYC_STORAGE_PUBLIC_ENDPOINT:http://localhost:9000}

@@ -1,0 +1,21 @@
+CREATE TABLE seller_bank_change_requests (
+    id BINARY(16) NOT NULL PRIMARY KEY,
+    shop_id BINARY(16) NOT NULL,
+    requested_by BINARY(16) NOT NULL,
+    bank_code VARCHAR(32) NOT NULL,
+    bank_name VARCHAR(120) NOT NULL,
+    account_name VARCHAR(120) NOT NULL,
+    account_last4 CHAR(4) NOT NULL,
+    account_ciphertext VARBINARY(2048) NOT NULL,
+    key_version VARCHAR(32) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    pending_shop_id BINARY(16) GENERATED ALWAYS AS (CASE WHEN status = 'PENDING' THEN shop_id ELSE NULL END) STORED,
+    reviewed_by BINARY(16) NULL,
+    evidence_reference VARCHAR(120) NULL,
+    created_at DATETIME(6) NOT NULL,
+    reviewed_at DATETIME(6) NULL,
+    CONSTRAINT uk_bank_change_pending_shop UNIQUE (pending_shop_id),
+    CONSTRAINT fk_bank_change_shop FOREIGN KEY (shop_id) REFERENCES shops(id),
+    CONSTRAINT ck_bank_change_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    INDEX ix_bank_change_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

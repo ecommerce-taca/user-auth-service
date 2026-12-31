@@ -206,6 +206,14 @@ public class Shop {
             );
         }
 
+        applyBankAccount(bankCode, bankName, accountName, accountLast4,
+                accountCiphertext, keyVersion, verifiedAt);
+    }
+
+    private void applyBankAccount(String bankCode, String bankName, String accountName,
+                                  String accountLast4, byte[] accountCiphertext,
+                                  String keyVersion, Instant verifiedAt) {
+
         if (bankCode == null
                 || bankCode.isBlank()
                 || bankCode.length() > 32) {
@@ -259,6 +267,14 @@ public class Shop {
         this.bankAccountCiphertext = Arrays.copyOf(accountCiphertext, accountCiphertext.length);
         this.bankKeyVersion = keyVersion;
         this.bankVerifiedAt = verifiedAt;
+    }
+
+    public void activateVerifiedBankChange(String code, String name, String accountName,
+                                           String last4, byte[] ciphertext, String keyVersion, Instant verifiedAt) {
+        if (status != ShopStatus.ACTIVE || kycStatus != KycStatus.APPROVED || verifiedAt == null) {
+            throw new IllegalStateException("Shop cannot activate a bank change");
+        }
+        applyBankAccount(code, name, accountName, last4, ciphertext, keyVersion, verifiedAt);
     }
 
     public boolean canUpdateSellerProfile() {
