@@ -62,8 +62,8 @@ public class NimbusGoogleIdTokenVerifier implements GoogleIdTokenVerifier {
                 .build();
 
         OAuth2TokenValidator<Jwt> issuerValidator = jwt -> {
-            String issuer = jwt.getIssuer() == null ? null : jwt.getIssuer().toString();
-            if (GOOGLE_ISSUERS.contains(issuer)) {
+            String issuer = jwt.getClaimAsString("iss");
+            if (issuer != null && GOOGLE_ISSUERS.contains(issuer)) {
                 return OAuth2TokenValidatorResult.success();
             }
             return OAuth2TokenValidatorResult.failure(new OAuth2Error(
@@ -71,7 +71,8 @@ public class NimbusGoogleIdTokenVerifier implements GoogleIdTokenVerifier {
         };
 
         OAuth2TokenValidator<Jwt> audienceValidator = jwt -> {
-            if (jwt.getAudience().stream().anyMatch(allowedClientIds::contains)) {
+            List<String> audience = jwt.getAudience();
+            if (audience != null && audience.stream().anyMatch(allowedClientIds::contains)) {
                 return OAuth2TokenValidatorResult.success();
             }
             return OAuth2TokenValidatorResult.failure(new OAuth2Error(

@@ -38,6 +38,12 @@ public record MyProfileResponse(
             @JsonProperty("default_shop_id")
             UUID defaultShopId,
 
+            @JsonProperty("google_linked")
+            boolean googleLinked,
+
+            @JsonProperty("linked_providers")
+            List<String> linkedProviders,
+
             @JsonProperty("created_at")
             Instant createdAt,
 

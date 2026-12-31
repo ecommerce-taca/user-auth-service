@@ -51,6 +51,8 @@ public class MyProfileController {
                                 result.roles(),
                                 result.status(),
                                 result.defaultShopId(),
+                                result.googleLinked(),
+                                result.linkedProviders(),
                                 result.createdAt(),
                                 result.updatedAt()
                         ),
