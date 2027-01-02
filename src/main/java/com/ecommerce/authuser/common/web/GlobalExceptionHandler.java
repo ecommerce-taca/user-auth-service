@@ -110,25 +110,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidGoogleIdTokenException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidGoogleIdToken(InvalidGoogleIdTokenException ex) {
         return buildError(HttpStatus.UNAUTHORIZED, "AUTH_GOOGLE_TOKEN_INVALID",
-                "Google ID token khÃ´ng hợp lệ.");
+                "Google ID token không hợp lệ.");
     }
 
     @ExceptionHandler(GoogleSigninUnavailableException.class)
     public ResponseEntity<ApiErrorResponse> handleGoogleSigninUnavailable(GoogleSigninUnavailableException ex) {
         return buildError(HttpStatus.SERVICE_UNAVAILABLE, "AUTH_GOOGLE_UNAVAILABLE",
-                "ÄÄƒng nhập Google chưa Ä‘Æ°á»£c cấu hÃ¬nh.");
+                "Đăng nhập Google chưa được cấu hình.");
     }
 
     @ExceptionHandler(GoogleAccountLinkRequiredException.class)
     public ResponseEntity<ApiErrorResponse> handleGoogleAccountLinkRequired(GoogleAccountLinkRequiredException ex) {
         return buildError(HttpStatus.CONFLICT, "AUTH_GOOGLE_LINK_REQUIRED",
-                "TÃ i khoản cÃ³ email nÃ y cần Ä‘Æ°á»£c liÃªn kết Google sau khi Ä‘Äƒng nhập.");
+                "Tài khoản có email này cần được liên kết Google sau khi đăng nhập.");
     }
 
     @ExceptionHandler(GoogleIdentityAlreadyLinkedException.class)
     public ResponseEntity<ApiErrorResponse> handleGoogleIdentityAlreadyLinked(GoogleIdentityAlreadyLinkedException ex) {
         return buildError(HttpStatus.CONFLICT, "AUTH_GOOGLE_IDENTITY_LINKED",
-                "TÃ i khoản Google Ä‘Ã£ Ä‘Æ°á»£c liÃªn kết vá»›i ngÆ°á»i dÃ¹ng khÃ¡c.");
+                "Tài khoản Google đã được liên kết với người dùng khác.");
     }
 
     @ExceptionHandler(AccountSuspendedException.class)
